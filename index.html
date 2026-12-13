@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Przeciek — kalkulator uciekającego czasu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0F1115; color: #F3F4F6; font-family: Inter, system-ui, sans-serif; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 64px 24px; display: flex; flex-direction: column; gap: 48px; }
+  .eyebrow { margin: 0; font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: #F5B841; font-weight: 600; }
+  h1, h2, .big { font-family: 'Space Grotesk', sans-serif; }
+  h1 { margin: 0; font-size: clamp(36px, 6vw, 56px); line-height: 1.05; }
+  .lead { margin: 0; font-size: 19px; line-height: 1.55; color: #C5C9D1; max-width: 760px; }
+  header { display: flex; flex-direction: column; gap: 16px; }
+  .row { display: flex; flex-wrap: wrap; gap: 32px; }
+  .col { flex: 1 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+  .card { background: #171A20; border: 1px solid #2A2F38; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 6px; }
+  .inputs { padding: 32px; gap: 32px; }
+  h2 { margin: 0; font-size: 22px; font-weight: 500; }
+  .field { display: flex; flex-direction: column; gap: 10px; }
+  .field-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  label { font-size: 16px; color: #E4E7EC; }
+  input[type=range] { width: 100%; accent-color: #F5B841; height: 28px; cursor: pointer; }
+  input[type=number] { background: #1B1F26; border: 1px solid #3A404B; border-radius: 10px; color: #F3F4F6; font: 600 18px Inter, sans-serif; padding: 10px 12px; width: 110px; }
+  input[type=number]:focus { outline: 2px solid #F5B841; outline-offset: 2px; }
+  .note { margin: 0; font-size: 14px; line-height: 1.5; color: #9AA0AB; }
+  .hero { background: #F5B841; color: #0F1115; border-radius: 20px; padding: 32px; display: flex; flex-direction: column; gap: 8px; }
+  .hero .label { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: .04em; }
+  .hero .big { margin: 0; font-size: 64px; line-height: 1; font-weight: 700; }
+  .hero p { margin: 0; font-size: 16px; line-height: 1.5; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .small { margin: 0; font-size: 14px; color: #C5C9D1; }
+  .value { margin: 0; font-size: 32px; font-weight: 700; color: #F5B841; }
+  .saved { margin: 0; font-size: 28px; font-weight: 700; }
+  footer { border-top: 1px solid #2A2F38; padding-top: 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 14px; color: #9AA0AB; }
+  @media (max-width: 520px) { .grid2 { grid-template-columns: 1fr; } .hero .big { font-size: 48px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow">Przeciek · kalkulator uciekającego czasu</p>
+    <h1>Ile godzin tracisz na to samo?</h1>
+    <p class="lead">Większość firm nawet tego nie liczy. Policz w 30 sekund, ile kosztuje Cię rutyna, którą da się zautomatyzować.</p>
+  </header>
+
+  <div class="row">
+    <section class="col card inputs">
+      <h2>Twoje dane</h2>
+
+      <div class="field">
+        <div class="field-top">
+          <label for="hours">Godziny tygodniowo na powtarzalne zadania (na osobę)</label>
+          <input id="hours" type="number" min="0" max="40" value="6">
+        </div>
+        <input id="hoursRange" type="range" min="0" max="40" step="1" value="6" aria-label="Godziny tygodniowo">
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <label for="people">Liczba osób, które to robią</label>
+          <input id="people" type="number" min="1" max="200" value="5">
+        </div>
+        <input id="peopleRange" type="range" min="1" max="50" step="1" value="5" aria-label="Liczba osób">
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <label for="rate">Koszt godziny pracy (zł)</label>
+          <input id="rate" type="number" min="0" max="1000" value="80">
+        </div>
+        <input id="rateRange" type="range" min="20" max="300" step="5" value="80" aria-label="Koszt godziny pracy">
+      </div>
+
+      <p class="note">Liczymy 46 tygodni pracy w roku i 8-godzinny dzień pracy.</p>
+    </section>
+
+    <section class="col">
+      <div class="hero">
+        <p class="label">Rocznie tracicie</p>
+        <p class="big"><span id="yearHours">0</span> h</p>
+        <p>To <span id="workDays">0</span> pełnych dni roboczych. Ok. <span id="months">0</span> miesięcy pracy jednej osoby.</p>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <p class="small">Koszt rocznie</p>
+          <p class="value big"><span id="yearCost">0</span> zł</p>
+        </div>
+        <div class="card">
+          <p class="small">Koszt miesięcznie</p>
+          <p class="value big"><span id="monthCost">0</span> zł</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <p class="small">Jeśli automatyzacja przejmie choć połowę</p>
+        <p class="saved big">odzyskujesz <span id="savedHours">0</span> h i <span id="savedCost">0</span> zł rocznie</p>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <span>Projekt z mentoringu vibecodingu · 2026</span>
+    <span>Nie licz godzin. Odzyskaj je.</span>
+  </footer>
+
+</div>
+
+<script>
+  // Pary: pole z liczbą + suwak. Zmiana jednego aktualizuje drugie.
+  var pairs = [
+    { box: 'hours',  range: 'hoursRange',  min: 0, max: 40 },
+    { box: 'people', range: 'peopleRange', min: 1, max: 200 },
+    { box: 'rate',   range: 'rateRange',   min: 0, max: 1000 }
+  ];
+
+  function fmt(n) { return Math.round(n).toLocaleString('pl-PL'); }
+  function val(id) { return parseFloat(document.getElementById(id).value) || 0; }
+  function show(id, text) { document.getElementById(id).textContent = text; }
+
+  function calculate() {
+    var yearHours = val('hours') * val('people') * 46;
+    var yearCost = yearHours * val('rate');
+    show('yearHours', fmt(yearHours));
+    show('workDays', fmt(yearHours / 8));
+    show('months', (yearHours / 160).toLocaleString('pl-PL', { maximumFractionDigits: 1 }));
+    show('yearCost', fmt(yearCost));
+    show('monthCost', fmt(yearCost / 12));
+    show('savedHours', fmt(yearHours / 2));
+    show('savedCost', fmt(yearCost / 2));
+  }
+
+  pairs.forEach(function (p) {
+    var box = document.getElementById(p.box);
+    var range = document.getElementById(p.range);
+    box.addEventListener('input', function () {
+      var v = Math.min(p.max, Math.max(p.min, parseFloat(box.value) || p.min));
+      range.value = v;
+      calculate();
+    });
+    range.addEventListener('input', function () {
+      box.value = range.value;
+      calculate();
+    });
+  });
+
+  calculate();
+</script>
+</body>
+</html>
